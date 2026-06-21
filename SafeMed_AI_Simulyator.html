@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>SafeMed AI — Dorixona xavfsizligi simulyatori</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --ink: #0A2230;
+    --ink-soft: #3D5A6C;
+    --bg: #F5F3EE;
+    --bg-deep: #0B2434;
+    --bg-deep-2: #11324A;
+    --panel: #FFFFFF;
+    --panel-line: #DCE3E0;
+    --teal: #0E9C81;
+    --teal-deep: #0A7A66;
+    --teal-glow: rgba(14,156,129,0.35);
+    --mint: #E4F4EE;
+    --danger: #E0473B;
+    --danger-deep: #B7382E;
+    --danger-glow: rgba(224,71,59,0.45);
+    --danger-soft: #FCE8E6;
+    --amber: #D88A2A;
+    --paper: #FBFAF6;
+    --shadow-soft: 0 18px 40px -16px rgba(10,34,48,0.22);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, .display {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin: 0;
+  }
+
+  .mono {
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ============ NAV ============ */
+  .nav {
+    position: sticky; top: 0; z-index: 50;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 5vw;
+    background: rgba(245,243,238,0.85);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--panel-line);
+  }
+  .nav-brand { display: flex; align-items: center; gap: 10px; }
+  .nav-brand .pulse-dot {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: var(--teal);
+    box-shadow: 0 0 0 0 var(--teal-glow);
+    animation: navPulse 2.2s infinite;
+  }
+  @keyframes navPulse {
+    0% { box-shadow: 0 0 0 0 var(--teal-glow); }
+    70% { box-shadow: 0 0 0 8px rgba(14,156,129,0); }
+    100% { box-shadow: 0 0 0 0 rgba(14,156,129,0); }
+  }
+  .nav-brand span { font-family:'Fraunces',serif; font-weight:600; font-size: 19px; letter-spacing: -0.01em; }
+  .nav-link {
+    font-size: 13.5px; font-weight: 600; color: var(--ink);
+    text-decoration: none; padding: 9px 18px; border-radius: 100px;
+    background: var(--ink); color: var(--bg);
+    transition: transform 0.15s ease;
+  }
+  .nav-link:hover { transform: translateY(-1px); }
+
+  /* ============ HERO ============ */
+  .hero {
+    padding: 7vw 5vw 5vw;
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 4vw;
+    align-items: center;
+    max-width: 1320px;
+    margin: 0 auto;
+  }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; font-weight: 500; letter-spacing: 0.06em;
+    color: var(--teal-deep);
+    background: var(--mint);
+    padding: 7px 14px; border-radius: 100px;
+    margin-bottom: 22px;
+  }
+  .hero h1 {
+    font-size: clamp(2.4rem, 4.4vw, 3.6rem);
+    line-height: 1.05;
+    color: var(--ink);
+  }
+  .hero h1 em {
+    font-style: italic;
+    color: var(--teal-deep);
+  }
+  .hero p.lead {
+    font-size: 17px; line-height: 1.6; color: var(--ink-soft);
+    margin-top: 22px; max-width: 46ch;
+  }
+  .hero-ctas { display: flex; gap: 14px; margin-top: 32px; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--ink); color: var(--bg);
+    border: none; padding: 14px 26px; border-radius: 100px;
+    font-weight: 600; font-size: 14.5px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 8px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: var(--shadow-soft); }
+  .btn-ghost {
+    background: transparent; color: var(--ink);
+    border: 1.5px solid var(--ink); padding: 13px 24px; border-radius: 100px;
+    font-weight: 600; font-size: 14.5px; cursor: pointer;
+    text-decoration: none; display: inline-flex; align-items: center;
+  }
+
+  .hero-stats { display: flex; gap: 28px; margin-top: 44px; }
+  .hero-stat .num { font-family:'Fraunces',serif; font-size: 26px; font-weight: 600; color: var(--ink); }
+  .hero-stat .lbl { font-size: 12px; color: var(--ink-soft); margin-top: 2px; max-width: 16ch; }
+
+  /* ---- Hero visual: animated explainer (no video) ---- */
+  .hero-visual {
+    position: relative;
+    background: var(--bg-deep);
+    border-radius: 28px;
+    padding: 34px;
+    overflow: hidden;
+    box-shadow: var(--shadow-soft);
+    min-height: 420px;
+  }
+  .hero-visual::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at 80% 10%, rgba(14,156,129,0.25), transparent 55%);
+    pointer-events: none;
+  }
+  .hv-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: #7FA8B8; letter-spacing: 0.08em;
+    text-transform: uppercase; margin-bottom: 18px;
+  }
+  .hv-flow { display: flex; flex-direction: column; gap: 14px; position: relative; z-index: 1; }
+  .hv-node {
+    display: flex; align-items: center; gap: 14px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px; padding: 16px 18px;
+    opacity: 0; transform: translateY(10px);
+    animation: hvIn 0.6s ease forwards;
+  }
+  .hv-node:nth-child(1) { animation-delay: 0.2s; }
+  .hv-node:nth-child(2) { animation-delay: 0.5s; }
+  .hv-node:nth-child(3) { animation-delay: 0.8s; }
+  @keyframes hvIn { to { opacity: 1; transform: translateY(0); } }
+
+  .hv-icon {
+    width: 42px; height: 42px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 19px; flex-shrink: 0;
+  }
+  .hv-icon.scan { background: rgba(14,156,129,0.18); }
+  .hv-icon.brain { background: rgba(216,138,42,0.18); }
+  .hv-icon.alert { background: rgba(224,71,59,0.18); }
+  .hv-text strong { display: block; color: #F2F6F4; font-size: 14.5px; font-weight: 600; }
+  .hv-text span { display: block; color: #93AEBA; font-size: 12.5px; margin-top: 2px; }
+
+  .hv-connector {
+    width: 1px; height: 14px; background: rgba(255,255,255,0.15);
+    margin-left: 39px;
+  }
+
+  .hv-result {
+    margin-top: 18px;
+    background: rgba(224,71,59,0.12);
+    border: 1px solid rgba(224,71,59,0.35);
+    border-radius: 14px; padding: 14px 16px;
+    opacity: 0; animation: hvIn 0.6s ease forwards;
+    animation-delay: 1.15s;
+    position: relative; z-index: 1;
+  }
+  .hv-result .tag {
+    font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
+    color: #FF9E94; letter-spacing: 0.06em; font-weight: 600;
+  }
+  .hv-result p { color: #F8D9D6; font-size: 12.5px; margin: 6px 0 0; line-height: 1.5; }
+
+  /* ============ SECTION HEADERS ============ */
+  .section { padding: 6vw 5vw; max-width: 1320px; margin: 0 auto; }
+  .section-head { max-width: 680px; margin-bottom: 44px; }
+  .eyebrow-sm {
+    font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500;
+    letter-spacing: 0.07em; color: var(--teal-deep); margin-bottom: 12px; display: block;
+  }
+  .section-head h2 { font-size: clamp(1.8rem, 3vw, 2.5rem); line-height: 1.15; }
+  .section-head p { color: var(--ink-soft); font-size: 15.5px; margin-top: 14px; line-height: 1.6; }
+
+  /* ============ SIMULATOR ============ */
+  .sim-wrap {
+    background: var(--paper);
+    border: 1px solid var(--panel-line);
+    border-radius: 28px;
+    padding: 32px;
+    box-shadow: var(--shadow-soft);
+  }
+
+  .sim-instructions {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--mint); color: var(--teal-deep);
+    font-size: 13.5px; font-weight: 600;
+    padding: 12px 18px; border-radius: 14px; margin-bottom: 24px;
+  }
+  .sim-instructions .ico { font-size: 17px; }
+  .instr-mobile { display: none; }
+
+  .sim-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr 1.15fr;
+    gap: 22px;
+  }
+
+  .sim-col {
+    background: var(--panel);
+    border: 1px solid var(--panel-line);
+    border-radius: 20px;
+    padding: 20px;
+    display: flex; flex-direction: column;
+    min-height: 560px;
+  }
+
+  .sim-col-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px; padding-bottom: 14px;
+    border-bottom: 1px dashed var(--panel-line);
+  }
+  .sim-col-head h3 { font-family: 'Inter', sans-serif; font-weight: 700; font-size: 14px; color: var(--ink); }
+  .sim-col-head .badge-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--teal);
+  }
+
+  /* shelf */
+  .shelf-list { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; flex: 1; }
+  .med-box {
+    cursor: grab;
+    background: var(--bg);
+    border: 1.5px solid var(--panel-line);
+    border-radius: 14px;
+    padding: 12px 13px;
+    display: flex; align-items: center; gap: 11px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    user-select: none;
+  }
+  .med-box:hover { transform: translateY(-2px); box-shadow: 0 8px 16px -8px rgba(10,34,48,0.25); border-color: var(--teal); }
+  .med-box:active { cursor: grabbing; }
+  .med-box.dragging { opacity: 0.35; }
+  .med-box.used { opacity: 0.35; pointer-events: none; }
+  .med-box .swatch {
+    width: 38px; height: 38px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+  .med-box .info strong { display: block; font-size: 13.5px; color: var(--ink); }
+  .med-box .info span { display: block; font-size: 11px; color: var(--ink-soft); margin-top: 1px; }
+
+  /* scanner / drop zone */
+  .scan-zone {
+    flex: 0 1 auto;
+    min-height: 140px;
+    border: 2px dashed var(--panel-line);
+    border-radius: 16px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 10px;
+    padding: 20px;
+    transition: border-color 0.2s ease, background 0.2s ease;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .scan-zone.has-items { min-height: 90px; padding: 14px; }
+  .scan-zone.drag-over {
+    border-color: var(--teal);
+    background: var(--mint);
+  }
+  .scan-zone .scan-ico { font-size: 30px; opacity: 0.4; }
+  .scan-zone .scan-txt { font-size: 13px; color: var(--ink-soft); max-width: 22ch; }
+  .scan-zone.flash { animation: scanFlash 0.5s ease; }
+  @keyframes scanFlash {
+    0%, 100% { background: var(--paper); }
+    40% { background: var(--mint); }
+  }
+
+  .receipt-list { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; flex: 1; overflow-y: auto; min-height: 0; }
+  .receipt-item {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--panel); border: 1px solid var(--panel-line);
+    border-radius: 10px; padding: 8px 10px;
+    font-size: 12.5px; font-weight: 600; color: var(--ink);
+    animation: receiptIn 0.3s ease;
+  }
+  @keyframes receiptIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: translateX(0); } }
+  .receipt-item .rd { width: 22px; height: 22px; border-radius: 6px; display:flex; align-items:center; justify-content:center; font-size: 12px; flex-shrink: 0;}
+
+  .sim-reset {
+    margin-top: 14px;
+    background: transparent;
+    border: 1.5px solid var(--panel-line);
+    color: var(--ink-soft);
+    font-size: 12.5px; font-weight: 600;
+    padding: 10px; border-radius: 10px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+  .sim-reset:hover { border-color: var(--ink); color: var(--ink); }
+
+  /* buyer monitor */
+  .buyer-screen {
+    flex: 1; display: flex; flex-direction: column;
+    background: var(--bg-deep);
+    border-radius: 16px;
+    padding: 18px;
+    color: white;
+    position: relative;
+    overflow: hidden;
+  }
+  .buyer-screen.alarm { animation: alarmShake 0.5s ease; }
+  @keyframes alarmShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+  .buyer-screen .bs-label {
+    font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
+    color: #7FA8B8; letter-spacing: 0.06em; margin-bottom: 12px;
+  }
+  .buyer-cards { display: flex; flex-wrap: wrap; gap: 8px; }
+  .buyer-card {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px; padding: 10px;
+    width: calc(50% - 4px);
+    text-align: center;
+    animation: receiptIn 0.35s ease;
+  }
+  .buyer-card .ic { font-size: 20px; margin-bottom: 4px; }
+  .buyer-card .nm { font-size: 11.5px; font-weight: 700; color: #F2F6F4; }
+  .buyer-card .pr { font-size: 10px; color: #93AEBA; margin-top: 2px; }
+
+  .buyer-empty { color: #6C8B98; font-size: 12.5px; text-align: center; margin: auto; max-width: 22ch; }
+
+  .ai-readout {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px dashed rgba(255,255,255,0.12);
+  }
+  .ai-readout .ar-head {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px; font-weight: 700; color: #9CC4B8;
+    margin-bottom: 10px;
+  }
+  .ar-spinner {
+    width: 12px; height: 12px; border-radius: 50%;
+    border: 2px solid rgba(159,196,184,0.25);
+    border-top-color: #0E9C81;
+    animation: spin 0.7s linear infinite;
+    display: none;
+  }
+  .ar-spinner.show { display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .ai-safe {
+    background: rgba(14,156,129,0.14);
+    border: 1px solid rgba(14,156,129,0.35);
+    border-radius: 12px; padding: 12px 14px;
+    font-size: 12.5px; color: #B8E8DA;
+    animation: receiptIn 0.3s ease;
+  }
+  .ai-warn-box {
+    background: rgba(224,71,59,0.15);
+    border: 1px solid rgba(224,71,59,0.5);
+    border-radius: 12px; padding: 13px 14px;
+    animation: receiptIn 0.3s ease, dangerPulse 1.6s ease infinite;
+  }
+  @keyframes dangerPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(224,71,59,0.0); }
+    50% { box-shadow: 0 0 0 6px rgba(224,71,59,0.12); }
+  }
+  .ai-warn-box .tag {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700;
+    color: #FF9E94; letter-spacing: 0.06em;
+  }
+  .ai-warn-box p { font-size: 12.5px; color: #FBD9D6; margin: 7px 0 0; line-height: 1.5; }
+  .ai-warn-box .tip { display:block; margin-top:7px; font-size: 11.5px; color: #E8B8B3; }
+
+  /* ============ HOW IT WORKS LIST ============ */
+  .how-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px;
+  }
+  .how-card {
+    background: var(--panel); border: 1px solid var(--panel-line);
+    border-radius: 20px; padding: 26px;
+  }
+  .how-card .hc-mark {
+    font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--teal-deep);
+    font-weight: 600; margin-bottom: 14px;
+  }
+  .how-card h3 { font-family: 'Inter', sans-serif; font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+  .how-card p { font-size: 13.5px; color: var(--ink-soft); line-height: 1.55; }
+
+  /* ============ FOOTER CTA ============ */
+  .footer-cta {
+    background: var(--bg-deep);
+    border-radius: 28px;
+    margin: 0 5vw 6vw;
+    padding: 5vw;
+    text-align: center;
+    color: white;
+    position: relative;
+    overflow: hidden;
+  }
+  .footer-cta::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at 50% 0%, rgba(14,156,129,0.22), transparent 60%);
+  }
+  .footer-cta h2 { color: white; font-size: clamp(1.7rem, 3vw, 2.4rem); position: relative; z-index:1; }
+  .footer-cta p { color: #9CB8C4; margin-top: 14px; font-size: 15px; position: relative; z-index:1; }
+  .footer-cta .btn-primary { margin-top: 26px; background: var(--teal); position: relative; z-index:1; }
+  .footer-cta .btn-primary:hover { background: var(--teal-deep); }
+
+  footer.site-foot {
+    text-align: center; padding: 30px 5vw 50px;
+    font-size: 12.5px; color: var(--ink-soft);
+  }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width: 980px) {
+    .hero { grid-template-columns: 1fr; }
+    .sim-grid { grid-template-columns: 1fr; }
+    .sim-col { min-height: unset; }
+    .how-grid { grid-template-columns: 1fr; }
+    .hero-stats { flex-wrap: wrap; }
+    .instr-desktop { display: none; }
+    .instr-mobile { display: inline; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+  }
+</style>
+</head>
+<body>
+
+  <nav class="nav">
+    <div class="nav-brand">
+      <span class="pulse-dot"></span>
+      <span>SafeMed AI</span>
+    </div>
+    <a href="#simulyator" class="nav-link">Simulyatorni sinab ko'rish →</a>
+  </nav>
+
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="hero-copy">
+      <span class="eyebrow">● JONLI PROTOTIP — IT PARK STARTUP LOYIHASI</span>
+      <h1>Dorixonada har bir <em>retsept</em><br>nazorat ostida bo'lsin.</h1>
+      <p class="lead">SafeMed AI — sotuvchi kassaga dori kiritgan zahoti, dori-dori o'zaro xavfli ta'sirini real vaqtda aniqlab, xaridorni ogohlantiruvchi sun'iy intellekt tizimi.</p>
+      <div class="hero-ctas">
+        <a href="#simulyator" class="btn-primary">🧪 Simulyatorda sinash</a>
+        <a href="#qanday-ishlaydi" class="btn-ghost">Qanday ishlaydi?</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="num">12,300+</div>
+          <div class="lbl">Dorixona O'zbekistonda</div>
+        </div>
+        <div class="hero-stat">
+          <div class="num">&lt;1s</div>
+          <div class="lbl">Tahlil vaqti</div>
+        </div>
+        <div class="hero-stat">
+          <div class="num">0</div>
+          <div class="lbl">Hozirgi nazorat darajasi</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="hv-label">// REAL VAQTDA QANDAY ISHLAYDI</div>
+      <div class="hv-flow">
+        <div class="hv-node">
+          <div class="hv-icon scan">🖥️</div>
+          <div class="hv-text"><strong>Sotuvchi skanerlaydi</strong><span>Kassada dori shtrix-kodi o'qiladi</span></div>
+        </div>
+        <div class="hv-connector"></div>
+        <div class="hv-node">
+          <div class="hv-icon brain">⚡</div>
+          <div class="hv-text"><strong>AI tahlil qiladi</strong><span>Faol moddalar bazasi tekshiriladi</span></div>
+        </div>
+        <div class="hv-connector"></div>
+        <div class="hv-node">
+          <div class="hv-icon alert">📟</div>
+          <div class="hv-text"><strong>Xaridor ko'radi</strong><span>Natija alohida ekranda chiqadi</span></div>
+        </div>
+      </div>
+      <div class="hv-result">
+        <span class="tag">⚠ NAMUNA NATIJA</span>
+        <p>Ketanov + Aspirin: qon ketish xavfi keskin oshadi. Shifokorga murojaat tavsiya etiladi.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SIMULATOR ============ -->
+  <section class="section" id="simulyator">
+    <div class="section-head">
+      <span class="eyebrow-sm">02 / INTERAKTIV SIMULYATOR</span>
+      <h2>O'zingiz sotuvchi bo'ling.</h2>
+      <p>Quyida — chap tomondagi dori javonidan dorilarni sudrab olib, o'rtadagi skanerga tashlang. Xaridor ekranida natijani jonli kuzating.</p>
+    </div>
+
+    <div class="sim-wrap">
+      <div class="sim-instructions">
+        <span class="ico">👆</span>
+        <span class="instr-desktop">Dori qutisini bosib ushlang va o'rtadagi skanerlash maydoniga sudrab olib boring</span>
+        <span class="instr-mobile">Dori qutisiga bosing — avtomatik skanerlanadi</span>
+      </div>
+
+      <div class="sim-grid">
+
+        <!-- SHELF -->
+        <div class="sim-col">
+          <div class="sim-col-head">
+            <h3>💊 DORI JAVONI</h3>
+            <span class="badge-dot"></span>
+          </div>
+          <div class="shelf-list" id="shelfList"></div>
+        </div>
+
+        <!-- SCANNER -->
+        <div class="sim-col">
+          <div class="sim-col-head">
+            <h3>🖥️ SOTUVCHI TERMINALI</h3>
+            <span class="badge-dot"></span>
+          </div>
+          <div class="scan-zone" id="scanZone">
+            <div class="scan-ico" id="scanIco">📡</div>
+            <div class="scan-txt" id="scanTxt">
+              <span class="instr-desktop">Dorini shu yerga sudrab tashlang — avtomatik skanerlanadi</span>
+              <span class="instr-mobile">Chap tomondagi dorilarga bosing — shu yerda skanerlanadi</span>
+            </div>
+          </div>
+          <div class="receipt-list" id="receiptList"></div>
+          <button class="sim-reset" id="resetBtn">↺ Chekni tozalash</button>
+        </div>
+
+        <!-- BUYER -->
+        <div class="sim-col">
+          <div class="sim-col-head">
+            <h3>📟 XARIDOR MONITORI</h3>
+            <span class="badge-dot"></span>
+          </div>
+          <div class="buyer-screen" id="buyerScreen">
+            <div class="bs-label">JONLI SINXRONIZATSIYA</div>
+            <div class="buyer-cards" id="buyerCards"></div>
+            <div class="buyer-empty" id="buyerEmpty">Kassaga dori kiritilishi bilan bu yerda jonli ko'rinadi...</div>
+            <div class="ai-readout" id="aiReadout" style="display:none;">
+              <div class="ar-head"><span class="ar-spinner" id="arSpinner"></span> SAFEMED AI TAHLILI</div>
+              <div id="aiResult"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HOW IT WORKS ============ -->
+  <section class="section" id="qanday-ishlaydi">
+    <div class="section-head">
+      <span class="eyebrow-sm">03 / TIZIM MANTIG'I</span>
+      <h2>Bu — qoidaga asoslangan klinik nazorat.</h2>
+      <p>Hozirgi bosqichda SafeMed AI tasdiqlangan faol moddalar bazasi asosida ishlaydi. Keyingi bosqichda mashinaviy o'rganish modeliga kengaytiriladi.</p>
+    </div>
+    <div class="how-grid">
+      <div class="how-card">
+        <div class="hc-mark">FAOL MODDA BAZASI</div>
+        <h3>Har bir dori "tarjima" qilinadi</h3>
+        <p>Savdo nomi emas, balki haqiqiy faol modda (masalan, Ketorolac) asosida solishtiriladi — shu orqali turli brendlar ham to'g'ri aniqlanadi.</p>
+      </div>
+      <div class="how-card">
+        <div class="hc-mark">O'ZARO TA'SIR MATRITSASI</div>
+        <h3>Klinik jihatdan tasdiqlangan xavflar</h3>
+        <p>Har bir kombinatsiya rasmiy nojo'ya ta'sirlar ro'yxatiga asoslanadi va xavf darajasiga qarab (ogohlantirish / jiddiy xavf) belgilanadi.</p>
+      </div>
+      <div class="how-card">
+        <div class="hc-mark">REAL VAQT UZATISH</div>
+        <h3>1 soniyadan kam vaqtda natija</h3>
+        <p>Sotuvchi ekranida sodir bo'lgan har bir harakat darhol xaridor ekraniga uzatiladi — kechikishsiz, tushunarli tilda.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FOOTER CTA ============ -->
+  <div class="footer-cta">
+    <h2>Bu — investor uchun emas,<br>xaridor hayoti uchun.</h2>
+    <p>SafeMed AI hozircha prototip bosqichida. Pilot dorixona sifatida qatnashish yoki hamkorlik haqida bog'laning.</p>
+    <a href="mailto:rustamxonx1@gmail.com" class="btn-primary">✉️ Bog'lanish</a>
+  </div>
+
+  <footer class="site-foot">
+    SafeMed AI — Rustamxon X. · rustamxonx1@gmail.com · +998 90 655 19 39
+  </footer>
+
+<script>
+  // ============ DATA ============
+  const MEDICINES = [
+    { id: 'ketanov',   name: 'Ketanov',       price: '18 000 so\'m', substance: 'Ketorolac',       icon: '💊', color: '#FCEAEA' },
+    { id: 'taylol',    name: 'Taylol-Hot',    price: '12 500 so\'m', substance: 'Paracetamol',     icon: '☕', color: '#FEF3E2' },
+    { id: 'aspirin',   name: 'Aspirin',       price: '9 800 so\'m',  substance: 'Acetylsalicylic', icon: '⚪', color: '#EFF1F3' },
+    { id: 'amox',      name: 'Amoksitsillin', price: '21 000 so\'m', substance: 'Amoxicillin',     icon: '🧪', color: '#E8F3EC' },
+    { id: 'ibuprofen', name: 'Ibuprofen',     price: '11 200 so\'m', substance: 'Ibuprofen',       icon: '🟠', color: '#FEEFE0' },
+    { id: 'varfarin',  name: 'Varfarin',      price: '27 500 so\'m', substance: 'Warfarin',        icon: '🔴', color: '#FCEAEA' },
+    { id: 'tramadol',  name: 'Tramadol',      price: '32 000 so\'m', substance: 'Tramadol',        icon: '🟣', color: '#F0EBFA' },
+    { id: 'diazepam',  name: 'Diazepam',      price: '15 300 so\'m', substance: 'Diazepam',        icon: '🔵', color: '#E7F0FB' },
+  ];
+
+  const DANGERS = {
+    'Ketorolac+Paracetamol': { level: 'warn', text: 'Ketanov va Taylol-Hot birga qabul qilinsa, jigar va oshqozon shilliq qavatiga salbiy ta\'sir ko\'rsatishi mumkin.', tip: 'Kamida 2 soat farq bilan iching yoki shifokorga murojaat qiling.' },
+    'Ketorolac+Acetylsalicylic': { level: 'danger', text: 'Ketanov va Aspirin birga qabul qilinganda qonni o\'ta darajada suyultiradi va ichki qon ketish xavfini keskin oshiradi!', tip: 'Bu kombinatsiyani qo\'llamang, shifokorga murojaat qiling.' },
+    'Ketorolac+Ibuprofen': { level: 'danger', text: 'Ikkala dori ham NSPVD guruhiga kiradi — birga ichilsa oshqozon qon ketishi va buyrak shikastlanishi xavfi oshadi.', tip: 'Bir vaqtda ikkita NSPVD qabul qilmang.' },
+    'Acetylsalicylic+Warfarin': { level: 'danger', text: 'Aspirin va Varfarin qon ivishini haddan tashqari pasaytiradi — jiddiy qon ketish xavfi yuqori!', tip: 'Faqat shifokor nazorati ostida qabul qilinadi.' },
+    'Tramadol+Diazepam': { level: 'danger', text: 'Tramadol va Diazepam birga qabul qilinsa, nafas olishni sekinlashtirish xavfi yuzaga keladi.', tip: 'Bu kombinatsiya faqat qattiq tibbiy nazorat ostida ruxsat etiladi.' },
+    'Amoxicillin+Warfarin': { level: 'warn', text: 'Amoksitsillin Varfarinning qon suyultirish ta\'sirini kuchaytirishi mumkin.', tip: 'Qon ivish ko\'rsatkichini nazorat qiling.' },
+    'Diazepam+Ibuprofen': { level: 'warn', text: 'Markaziy asab tizimiga bosim kuchayib, uyquchanlik oshishi mumkin.', tip: 'Diqqat talab qiladigan ishlardan saqlaning.' },
+  };
+
+  let cart = [];
+  let usedIds = new Set();
+
+  // ============ RENDER SHELF ============
+  const shelfList = document.getElementById('shelfList');
+  function renderShelf() {
+    shelfList.innerHTML = '';
+    MEDICINES.forEach(med => {
+      const el = document.createElement('div');
+      el.className = 'med-box' + (usedIds.has(med.id) ? ' used' : '');
+      el.draggable = !usedIds.has(med.id);
+      el.dataset.id = med.id;
+      el.innerHTML = `
+        <div class="swatch" style="background:${med.color}">${med.icon}</div>
+        <div class="info">
+          <strong>${med.name}</strong>
+          <span>${med.substance}</span>
+        </div>
+      `;
+      el.addEventListener('dragstart', (e) => {
+        e.dataTransfer.setData('text/plain', med.id);
+        el.classList.add('dragging');
+      });
+      el.addEventListener('dragend', () => el.classList.remove('dragging'));
+      // touch support (simple tap-to-add fallback for mobile)
+      el.addEventListener('click', () => {
+        if (!usedIds.has(med.id)) addMedicine(med.id);
+      });
+      shelfList.appendChild(el);
+    });
+  }
+
+  // ============ SCAN ZONE ============
+  const scanZone = document.getElementById('scanZone');
+  const receiptList = document.getElementById('receiptList');
+
+  scanZone.addEventListener('dragover', (e) => { e.preventDefault(); scanZone.classList.add('drag-over'); });
+  scanZone.addEventListener('dragleave', () => scanZone.classList.remove('drag-over'));
+  scanZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    scanZone.classList.remove('drag-over');
+    const id = e.dataTransfer.getData('text/plain');
+    if (id) addMedicine(id);
+  });
+
+  function addMedicine(id) {
+    if (usedIds.has(id)) return;
+    const med = MEDICINES.find(m => m.id === id);
+    if (!med) return;
+    usedIds.add(id);
+    cart.push(med);
+    renderShelf();
+    renderReceipt();
+    flashScan(med);
+    renderBuyer();
+  }
+
+  function flashScan(med) {
+    scanZone.classList.add('flash');
+    scanZone.classList.add('has-items');
+    document.getElementById('scanIco').textContent = '✅';
+    document.getElementById('scanTxt').innerHTML = `<strong>${med.name}</strong> skanerlandi · jami ${cart.length} ta mahsulot`;
+    setTimeout(() => scanZone.classList.remove('flash'), 500);
+  }
+
+  function renderReceipt() {
+    receiptList.innerHTML = '';
+    cart.forEach(med => {
+      const el = document.createElement('div');
+      el.className = 'receipt-item';
+      el.innerHTML = `<span class="rd" style="background:${med.color}">${med.icon}</span> ${med.name} — <span class="mono" style="font-weight:400;color:var(--ink-soft)">${med.price}</span>`;
+      receiptList.appendChild(el);
+    });
+  }
+
+  // ============ BUYER SCREEN ============
+  const buyerScreen = document.getElementById('buyerScreen');
+  const buyerCards = document.getElementById('buyerCards');
+  const buyerEmpty = document.getElementById('buyerEmpty');
+  const aiReadout = document.getElementById('aiReadout');
+  const aiResult = document.getElementById('aiResult');
+  const arSpinner = document.getElementById('arSpinner');
+
+  function renderBuyer() {
+    if (cart.length === 0) {
+      buyerCards.innerHTML = '';
+      buyerEmpty.style.display = 'block';
+      aiReadout.style.display = 'none';
+      return;
+    }
+    buyerEmpty.style.display = 'none';
+    aiReadout.style.display = 'block';
+
+    buyerCards.innerHTML = cart.map(med => `
+      <div class="buyer-card">
+        <div class="ic">${med.icon}</div>
+        <div class="nm">${med.name}</div>
+        <div class="pr">${med.price}</div>
+      </div>
+    `).join('');
+
+    arSpinner.classList.add('show');
+    aiResult.style.opacity = '0.4';
+
+    setTimeout(() => {
+      arSpinner.classList.remove('show');
+      aiResult.style.opacity = '1';
+
+      const substances = cart.map(m => m.substance);
+      let alerts = [];
+      for (let i = 0; i < substances.length; i++) {
+        for (let j = i + 1; j < substances.length; j++) {
+          const k1 = substances[i] + '+' + substances[j];
+          const k2 = substances[j] + '+' + substances[i];
+          const found = DANGERS[k1] || DANGERS[k2];
+          if (found) alerts.push(found);
+        }
+      }
+
+      if (alerts.length > 0) {
+        aiResult.innerHTML = alerts.map(a => `
+          <div class="ai-warn-box">
+            <span class="tag">${a.level === 'danger' ? '❌ XAVF ANIQLANDI' : '⚠ OGOHLANTIRISH'}</span>
+            <p>${a.text}</p>
+            <span class="tip">💡 ${a.tip}</span>
+          </div>
+        `).join('');
+        buyerScreen.classList.add('alarm');
+        setTimeout(() => buyerScreen.classList.remove('alarm'), 500);
+      } else {
+        aiResult.innerHTML = `<div class="ai-safe">✅ Xavfsiz — o'zaro salbiy ta'sir aniqlanmadi.</div>`;
+      }
+    }, 500);
+  }
+
+  // ============ RESET ============
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    cart = [];
+    usedIds = new Set();
+    renderShelf();
+    renderReceipt();
+    renderBuyer();
+    scanZone.classList.remove('has-items');
+    document.getElementById('scanIco').textContent = '📡';
+    document.getElementById('scanTxt').textContent = 'Dorini shu yerga sudrab tashlang — avtomatik skanerlanadi';
+  });
+
+  // INIT
+  renderShelf();
+  renderReceipt();
+  renderBuyer();
+</script>
+
+</body>
+</html>
